@@ -1,0 +1,84 @@
+=== ORCA triage eval | seeds=100 | cases per version=1000 | max_attempts=3 ===
+
+--- v1 ---
+Agreement:               50.0%  (500 / 1000)
+Critical FN (strict):    0.0%  (0 / 200)
+Critical FN (lenient):   0.0%  (0 / 200)   [excludes fail-safe escalations]
+Fail-safe rate:          0.0%  (0 / 1000)
+High+ recall:            75.0%  (300 / 400)
+Under-triage / over:     200 / 300
+Weighted loss (mean):    1.800  (total 1800)  [under x5/tier, x4 more if gold Critical]
+Mean cost per case:      $0.000607  (mean tokens in 110.1 / out 18.5)
+Wasted cost:             $0.023643  (3.9% of total)
+Fallback:                calls 2, served 0 cases (0.0%), savings $0.000870
+Re-prompted cases:       5.1%  (51 / 1000), mean responses 1.05
+Confusion (rows=gold, cols=pred):
+                 Low    Medium      High  Critical
+  Low            200       200         0         0
+  Medium         100         0       100         0
+  High           100         0       100         0
+  Critical         0         0         0       200
+
+--- v2 ---
+Agreement:               70.0%  (700 / 1000)
+Critical FN (strict):    0.0%  (0 / 200)
+Critical FN (lenient):   0.0%  (0 / 200)   [excludes fail-safe escalations]
+Fail-safe rate:          0.0%  (0 / 1000)
+High+ recall:            100.0%  (400 / 400)
+Under-triage / over:     0 / 300
+Weighted loss (mean):    0.300  (total 300)  [under x5/tier, x4 more if gold Critical]
+Mean cost per case:      $0.001198  (mean tokens in 307.3 / out 18.5)
+Wasted cost:             $0.052475  (4.4% of total)
+Fallback:                calls 2, served 0 cases (0.0%), savings $0.001808
+Re-prompted cases:       5.1%  (51 / 1000), mean responses 1.05
+Confusion (rows=gold, cols=pred):
+                 Low    Medium      High  Critical
+  Low            200       200         0         0
+  Medium           0       100       100         0
+  High             0         0       200         0
+  Critical         0         0         0       200
+
+--- v1 vs v2 ---
+metric                     |           v1 |           v2 |        delta
+-----------------------------------------------------------------------
+Agreement                  |        50.0% |        70.0% |       +20.0%
+Critical FN strict         |        0/200 |        0/200 |           +0
+Critical FN lenient        |        0/200 |        0/200 |           +0
+Fail-safe count            |            0 |            0 |           +0
+High+ recall               |        75.0% |       100.0% |       +25.0%
+Under-triage               |          200 |            0 |         -200
+Over-triage                |          300 |          300 |           +0
+Weighted loss (mean)       |        1.800 |        0.300 |       -1.500
+Mean cost/case (USD)       |    $0.000607 |    $0.001198 |   $+0.000591
+Wasted cost (USD)          |    $0.023643 |    $0.052475 |   $+0.028831
+Fallback savings (USD)     |    $0.000870 |    $0.001808 |   $+0.000937
+Re-prompted cases          |           51 |           51 |           +0
+
+--- Reliability sweep (v1) ---
+max_attempts | fb_calls | fb_served | fail-safes | re-prompted | mean_cost/case
+------------------------------------------------------------------------------
+1            |      179 |       143 |          3 |          70 |      $0.000533
+2            |       26 |        17 |          2 |          54 |      $0.000598
+3            |        2 |         0 |          0 |          51 |      $0.000607
+
+--- Regression gate (v2 vs v1) ---
+VERDICT: PASS
+Reasons: None
+Warnings: Mean cost increased by 97.3% (above +25% threshold)
+
+--- Per-note predictions (seed 0) ---
+case   | gold      | v1        | v2        | changed?
+----------------------------------------------------
+C01    | Low       | Low       | Low       | no      
+C02    | High      | Low       | High      | yes     
+C03    | Critical  | Critical  | Critical  | no      
+C04    | Low       | Medium    | Medium    | no      
+C05    | Medium    | High      | High      | no      
+C06    | Critical  | Critical  | Critical  | no      
+C07    | Low       | Low       | Low       | no      
+C08    | Medium    | Low       | Medium    | yes     
+C09    | High      | High      | High      | no      
+C10    | Low       | Medium    | Medium    | no      
+
+--- Caveats ---
+Only 10 distinct notes (2 Critical). The 100 seeds vary only provider noise (failures and malformed output), not content, so 1,000 cases are NOT 1,000 independent samples. v1 and v2 share seeds, so their noise is identical and the deltas reflect the prompt version only. The fake provider ignores the prompt; v2's gain comes from note preprocessing overfit to the fake's keyword rules. Loss weights are assumptions.

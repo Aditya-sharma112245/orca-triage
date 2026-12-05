@@ -1,0 +1,61 @@
+{
+  "cases": 1000,
+  "agreement": 0.5,
+  "correct": 500,
+  "confusion": [
+    [
+      200,
+      200,
+      0,
+      0
+    ],
+    [
+      100,
+      0,
+      100,
+      0
+    ],
+    [
+      100,
+      0,
+      100,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      200
+    ]
+  ],
+  "critical_total": 200,
+  "critical_fn_strict_count": 0,
+  "critical_fn_strict_rate": 0.0,
+  "critical_lenient_total": 200,
+  "critical_fn_lenient_count": 0,
+  "critical_fn_lenient_rate": 0.0,
+  "failsafe_count": 0,
+  "failsafe_rate": 0.0,
+  "high_plus_total": 400,
+  "high_plus_hits": 300,
+  "high_plus_recall": 0.75,
+  "under_triage_count": 200,
+  "over_triage_count": 300,
+  "loss_total": 1800,
+  "loss_mean": 1.8,
+  "total_cost_nano": 607386000,
+  "mean_cost_nano": 607386.0,
+  "mean_cost_usd": 0.000607386,
+  "mean_input_tokens": 110.102,
+  "mean_output_tokens": 18.53,
+  "wasted_cost_nano": 23643000,
+  "wasted_share": 0.038925823117424506,
+  "fallback_calls": 2,
+  "fallback_served_count": 0,
+  "fallback_served_share": 0.0,
+  "fallback_cost_nano": 150000,
+  "fallback_savings_nano": 870000,
+  "retry_count": 51,
+  "retry_share": 0.051,
+  "mean_responses": 1.053
+}
